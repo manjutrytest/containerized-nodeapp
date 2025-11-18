@@ -1,0 +1,20 @@
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Docker
+*.tar
+.dockerignore
+
+# AWS / local
+.aws/
+.env
+ecs-variables.env
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+

@@ -1,0 +1,7 @@
+[
+  {
+    "name": "nodejs-container",
+    "imageUri": "047861165149.dkr.ecr.eu-north-1.amazonaws.com/nodejs-app:latest"
+  }
+]
+

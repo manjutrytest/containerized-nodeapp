@@ -1,0 +1,32 @@
+version: 0.2
+
+env:
+  variables:
+    ECR_REPO: nodejs-app        # repository name in ECR
+    REGION: eu-north-1         # region
+phases:
+  pre_build:
+    commands:
+      - echo "Logging in to ECR in $REGION"
+      - ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+      - REPO_URI=$ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com/$ECR_REPO
+      - echo "ECR URI: $REPO_URI"
+      - aws --version
+      - aws ecr get-login-password --region $REGION | docker login --username AWS --password-stdin $REPO_URI
+      - export IMAGE_TAG=${CODEBUILD_RESOLVED_SOURCE_VERSION:-$(date +%s)}
+      - echo "IMAGE_TAG=$IMAGE_TAG"
+  build:
+    commands:
+      - echo "Building Docker image..."
+      - docker build -t $ECR_REPO:$IMAGE_TAG .
+      - docker tag $ECR_REPO:$IMAGE_TAG $REPO_URI:$IMAGE_TAG
+  post_build:
+    commands:
+      - echo "Pushing image to ECR..."
+      - docker push $REPO_URI:$IMAGE_TAG
+      - echo "Writing imagedefinitions.json..."
+      - printf '[{"name":"nodejs-container","imageUri":"%s:%s"}]' "$REPO_URI" "$IMAGE_TAG" > imagedefinitions.json
+artifacts:
+  files:
+    - imagedefinitions.json
+

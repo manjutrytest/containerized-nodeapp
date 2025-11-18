@@ -1,0 +1,34 @@
+{
+  "family": "nodejs-app-task",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::047861165149:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::047861165149:role/ecsTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "nodejs-container",
+      "image": "047861165149.dkr.ecr.eu-north-1.amazonaws.com/nodejs-app:REPLACE_ME",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 3000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "NODE_ENV", "value": "production" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/nodejs-app",
+          "awslogs-region": "eu-north-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
+
